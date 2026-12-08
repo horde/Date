@@ -899,8 +899,8 @@ class Horde_Date implements DateInterface
     /**
      * Returns the normalized (Olson) timezone name of a timezone alias.
      *
-     * We currently support Windows and Lotus timezone names, and timezone
-     * abbreviations.
+     * We currently support Windows and Lotus timezone names, timezone
+     * abbreviations, and GMT hour offsets.
      *
      * @since Horde_Date 2.3.0
      *
@@ -929,6 +929,18 @@ class Horde_Date implements DateInterface
             $timezone = reset(self::$_timezoneAbbreviations[$lower]);
             $timezone = $timezone['timezone_id'];
         }
+
+        // Map timezones of the form `GMT-0800` to corresponding Olson names.
+        // Olson uses the POSIX sign convention: Etc/GMT+8 is UTC-8.
+        if (preg_match('/^GMT([+-])(\d\d)00$/', $timezone, $matches)) {
+            $hours = (int) $matches[2];
+            if ($hours === 0) {
+                $timezone = 'Etc/GMT';
+            } elseif ($hours <= ($matches[1] === '+' ? 14 : 12)) {
+                $timezone = 'Etc/GMT' . ($matches[1] === '+' ? '-' : '+') . $hours;
+            }
+        }
+
         return $timezone;
     }
 

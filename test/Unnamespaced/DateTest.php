@@ -17,6 +17,7 @@ use DateTimeZone;
 use Horde\Date\Format;
 use Horde_Date;
 use Horde_Date_Span;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Horde_Date_Exception;
@@ -296,24 +297,35 @@ class DateTest extends TestCase
         );
     }
 
-    public function testGetTimezoneAlias()
+    #[DataProvider('timezoneAliasProvider')]
+    public function testGetTimezoneAlias(string $timezoneAlias, string $expectedNormalizedTimezone, string $expectedOffsetTime)
     {
-        $this->assertEquals(
-            'Europe/Berlin',
-            Horde_Date::getTimezoneAlias('W. Europe Standard Time')
-        );
-        $this->assertEquals(
-            'Europe/Berlin',
-            Horde_Date::getTimezoneAlias('W. Europe')
-        );
-        $this->assertEquals(
-            'Europe/Berlin',
-            Horde_Date::getTimezoneAlias('CET')
-        );
-        $this->assertEquals(
-            'UTC',
-            Horde_Date::getTimezoneAlias('UTC')
-        );
+        $actualNormalizedTimezone = Horde_Date::getTimezoneAlias($timezoneAlias);
+        $this->assertEquals($actualNormalizedTimezone, $expectedNormalizedTimezone);
+
+        $date = new Horde_Date('2026-12-09 12:00:00', 'UTC');
+        $date->setTimezone($timezoneAlias);
+        $actualOffsetTime = (string) $date;
+        $this->assertEquals($actualOffsetTime, $expectedOffsetTime);
+    }
+
+    public static function timezoneAliasProvider(): array
+    {
+        return [
+            // input:                      expected output:
+            // timezoneAlias               normalizedTimezone  offsetTime
+            [ 'W. Europe Standard Time',  'Europe/Berlin',    '2026-12-09 13:00:00' ],
+            [ 'W. Europe',                'Europe/Berlin',    '2026-12-09 13:00:00' ],
+            [ 'CET',                      'Europe/Berlin',    '2026-12-09 13:00:00' ],
+            [ 'UTC',                      'UTC',              '2026-12-09 12:00:00' ],
+            [ 'GMT+0000',                 'Etc/GMT',          '2026-12-09 12:00:00' ],
+            [ 'GMT+0100',                 'Etc/GMT-1',        '2026-12-09 13:00:00' ],
+            [ 'GMT+1000',                 'Etc/GMT-10',       '2026-12-09 22:00:00' ],
+            [ 'GMT+1030',                 'GMT+1030',         '2026-12-09 22:30:00' ],  // no equivalent Olson timezone
+            [ 'GMT+1400',                 'Etc/GMT-14',       '2026-12-10 02:00:00' ],
+            [ 'GMT-0800',                 'Etc/GMT+8',        '2026-12-09 04:00:00' ],
+            [ 'GMT-1200',                 'Etc/GMT+12',       '2026-12-09 00:00:00' ],
+        ];
     }
 
     public function testSetTimezone()
