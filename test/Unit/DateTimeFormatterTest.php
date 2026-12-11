@@ -16,6 +16,10 @@ declare(strict_types=1);
 
 namespace Horde\Date\Test\Unit;
 
+use DateTime;
+use DateTimeImmutable;
+use DateTimeZone;
+use Horde\Date\Date;
 use Horde\Date\Formatter\DateTimeFormatter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -112,6 +116,23 @@ class DateTimeFormatterTest extends TestCase
         // Format in Tokyo time (UTC+9)
         $tokyoResult = $formatter->format($timestamp, 'Y-m-d H:i:s', 'en_US', 'Asia/Tokyo');
         $this->assertEquals('2026-03-18 21:00:00', $tokyoResult);
+    }
+
+    public function testTimezoneHandlingForDateTimeObjects(): void
+    {
+        $formatter = new DateTimeFormatter();
+        $timezone = new DateTimeZone('UTC');
+        foreach ([
+            new DateTime('2026-03-18 12:00:00', $timezone),
+            new DateTimeImmutable('2026-03-18 12:00:00', $timezone),
+            new Date('2026-03-18 12:00:00', $timezone),
+        ] as $datetime) {
+            $this->assertSame(
+                '2026-03-18 21:00:00 +09:00',
+                $formatter->format($datetime, 'Y-m-d H:i:s P', 'en_US', 'Asia/Tokyo')
+            );
+            $this->assertSame('2026-03-18 12:00:00 +00:00', $datetime->format('Y-m-d H:i:s P'));
+        }
     }
 
     /**

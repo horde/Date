@@ -34,6 +34,8 @@ use Horde\Date\Format;
  *
  * Overflow normalization uses PHP's native date math (setDate/setTime)
  * instead of the legacy _correct() engine.
+ *
+ * @phpstan-consistent-constructor
  */
 class HordeLegacyDate extends Horde_Date
 {

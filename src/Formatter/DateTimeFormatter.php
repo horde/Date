@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace Horde\Date\Formatter;
 
 use DateTime;
+use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Horde\Date\Date;
@@ -80,13 +81,15 @@ class DateTimeFormatter implements FormatterInterface
         if (is_int($datetime)) {
             $dt = new DateTime('@' . $datetime);
         } else {
-            // Clone to avoid modifying original
-            $dt = clone $datetime;
+            // Use an immutable value to avoid modifying the original.
+            $dt = $datetime instanceof DateInterface
+                ? $datetime->toDateTimeImmutable()
+                : DateTimeImmutable::createFromInterface($datetime);
         }
 
         // Set timezone if provided
         if ($timezone !== null) {
-            $dt->setTimezone(new DateTimeZone($timezone));
+            $dt = $dt->setTimezone(new DateTimeZone($timezone));
         }
 
         return $dt->format($pattern);

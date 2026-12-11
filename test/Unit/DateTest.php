@@ -53,7 +53,7 @@ class DateTest extends TestCase
     public function testCreateFromTimestamp(): void
     {
         $ts = 1776700200;
-        $d = Date::createFromTimestamp($ts);
+        $d = new Date('@' . $ts);
         $this->assertInstanceOf(Date::class, $d);
         $this->assertSame($ts, $d->getTimestamp());
     }
