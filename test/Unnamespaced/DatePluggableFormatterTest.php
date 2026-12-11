@@ -17,10 +17,10 @@ namespace Horde\Date\Test;
 use Horde\Date\Formatter\DateTimeFormatter;
 use Horde\Date\Formatter\IcuFormatter;
 use Horde_Date;
-use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
-use Stringable;
+use PHPUnit\Framework\TestCase;
 use stdClass;
+use Stringable;
 
 /**
  * Tests for Horde_Date::format() with pluggable formatters
@@ -243,7 +243,7 @@ class DatePluggableFormatterTest extends TestCase
         $date = new Horde_Date('2026-03-18 14:30:45');
 
         // Create a simple Stringable
-        $pattern = new class implements Stringable {
+        $pattern = new class () implements Stringable {
             public function __toString(): string
             {
                 return 'yyyy-MM-dd';
@@ -299,7 +299,9 @@ class DatePluggableFormatterTest extends TestCase
     public function testLocaleFallbackChain(): void
     {
         // Set system locale
-        setlocale(LC_ALL, 'de_DE.UTF-8');
+        if (!setlocale(LC_ALL, 'de_DE.UTF-8')) {
+            $this->markTestSkipped('de_DE.UTF-8 locale not available.');
+        }
 
         // No locale in constructor, should fall back to setlocale()
         $date = new Horde_Date('2026-03-18 14:30:45');

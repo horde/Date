@@ -216,6 +216,33 @@ class TimezoneMapperTest extends TestCase
         $this->assertSame('Etc/GMT', TimezoneMapper::toIana('Greenwich'));
     }
 
+    #[DataProvider('gmtOffsetProvider')]
+    public function testGmtHourOffsetAlias(string $alias, string $expectedIana): void
+    {
+        $info = TimezoneMapper::resolve($alias);
+        $this->assertSame($expectedIana, $info->getIanaName());
+        $this->assertTrue($info->isAlias());
+        $this->assertSame($alias, $info->getOriginalAlias());
+    }
+
+    public static function gmtOffsetProvider(): array
+    {
+        return [
+            'zero' => ['GMT+0000', 'Etc/GMT'],
+            'positive' => ['GMT+0100', 'Etc/GMT-1'],
+            'positive maximum' => ['GMT+1400', 'Etc/GMT-14'],
+            'negative' => ['GMT-0800', 'Etc/GMT+8'],
+            'negative maximum' => ['GMT-1200', 'Etc/GMT+12'],
+        ];
+    }
+
+    public function testGmtQuarterHourOffsetRemainsUnmapped(): void
+    {
+        $info = TimezoneMapper::resolve('GMT+1030');
+        $this->assertSame('GMT+1030', $info->getIanaName());
+        $this->assertFalse($info->isAlias());
+    }
+
     // =========================================================================
     // Abbreviation fallback via DateTimeZone::listAbbreviations()
     // =========================================================================

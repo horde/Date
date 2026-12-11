@@ -25,6 +25,7 @@ use Horde\Date\Translation;
 use Horde\Date\Utils;
 use stdClass;
 
+/** @phpstan-consistent-constructor */
 class Recurrence implements RecurrenceInterface
 {
     private RecurrenceType $type = RecurrenceType::None;

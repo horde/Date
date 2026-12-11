@@ -19,6 +19,11 @@ namespace Horde\Date;
 
 use DateTimeZone;
 
+/**
+ * Map non-standard timezones observed in real world data of
+ * icalendar/ActiveSync/SyncML/CalDAV/JMAP protocols
+ * to IANA names the PHP date libraries can work with
+ */
 class TimezoneMapper
 {
     private static array $aliases = [
@@ -290,6 +295,18 @@ class TimezoneMapper
         if (isset(self::$timezoneAbbreviations[$lower])) {
             $first = reset(self::$timezoneAbbreviations[$lower]);
             return new TimezoneInfo($first['timezone_id'], $timezone);
+        }
+
+        if (preg_match('/^GMT([+-])(\d\d)00$/', $timezone, $matches)) {
+            $hours = (int) $matches[2];
+            if ($hours === 0) {
+                return new TimezoneInfo('Etc/GMT', $timezone);
+            }
+
+            if ($hours <= ($matches[1] === '+' ? 14 : 12)) {
+                $sign = $matches[1] === '+' ? '-' : '+';
+                return new TimezoneInfo('Etc/GMT' . $sign . $hours, $timezone);
+            }
         }
 
         return new TimezoneInfo($timezone);

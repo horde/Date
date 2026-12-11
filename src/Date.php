@@ -26,6 +26,7 @@ use Horde\Date\Formatter\DateTimeFormatter;
 use InvalidArgumentException;
 use Stringable;
 
+/** @phpstan-consistent-constructor */
 class Date extends DateTimeImmutable implements DateInterface
 {
     public const SUNDAY = 0;
